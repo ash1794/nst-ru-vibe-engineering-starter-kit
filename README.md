@@ -113,10 +113,11 @@ Two short pieces from the NST RU blog that expand on the ideas in this kit:
 - **"Vibe Coding is Gambling — here's how to stop"** ([newtonschooloftech.substack.com](https://newtonschooloftech.substack.com/p/vibe-coding-is-gambling-heres-how)). Why prompting-and-hoping stops scaling the moment your project has more than one file, and what to do instead.
 - **"The Prep Work is the Work"** ([newtonschooloftech.substack.com](https://newtonschooloftech.substack.com/p/the-prep-work-is-the-work)). Where the real leverage in agent-driven development lives — spoiler: not in the implement step.
 
-Then go deeper with these two:
+Then go deeper:
 
 - **Geoffrey Huntley — "How to build a coding agent"** ([ghuntley.com](https://ghuntley.com/)). Walks through what's actually inside a coding agent. Demystifies the magic and shows you that the loop is simpler than you'd guess. After reading this you'll understand why `AGENTS.md` matters.
 - **Anthropic — "Building effective agents"** ([anthropic.com/engineering/building-effective-agents](https://www.anthropic.com/engineering/building-effective-agents)). The reference essay on agent design patterns. Teaches you when to use chains, routers, parallelisation, and orchestrator-workers — and when a simple prompt is enough.
+- **Dex Horthy (HumanLayer) — "No Vibes Allowed: Solving Hard Problems in Complex Codebases"** ([AI Engineer talk, YouTube](https://www.youtube.com/watch?v=rmvDxxNubIg)). The harness-engineering companion to everything in this kit. Dex walks through how to shape the environment an agent runs in — context files, hooks, skills, feedback loops — so it can handle real problems in large codebases rather than just toy scripts. Watch this when you've outgrown the template and want to understand how the professionals tune their setup.
 
 ## Next steps
 
