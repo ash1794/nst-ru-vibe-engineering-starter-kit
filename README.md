@@ -1,5 +1,7 @@
 # Agentic Coding Starter Kit
 
+> This repo accompanies the **"Vibe Coding is Dead"** session at NST RU — April 2026.
+
 A starter template for AI-assisted development. Two filled-in templates, one worked example, and a short guide to the workflow and the free tools you can use to start building today.
 
 ## Who this is for
@@ -105,6 +107,13 @@ You don't need to pay for anything to start.
 A practical starter combo: **opencode + Groq for fast iteration, Gemini for higher-quality reasoning.** Both providers free, opencode is free, total cost for first-month learning: zero.
 
 ## Recommended reading
+
+Two short pieces from the NST RU blog that expand on the ideas in this kit:
+
+- **"Vibe Coding is Gambling — here's how to stop"** ([newtonschooloftech.substack.com](https://newtonschooloftech.substack.com/p/vibe-coding-is-gambling-heres-how)). Why prompting-and-hoping stops scaling the moment your project has more than one file, and what to do instead.
+- **"The Prep Work is the Work"** ([newtonschooloftech.substack.com](https://newtonschooloftech.substack.com/p/the-prep-work-is-the-work)). Where the real leverage in agent-driven development lives — spoiler: not in the implement step.
+
+Then go deeper with these two:
 
 - **Geoffrey Huntley — "How to build a coding agent"** ([ghuntley.com](https://ghuntley.com/)). Walks through what's actually inside a coding agent. Demystifies the magic and shows you that the loop is simpler than you'd guess. After reading this you'll understand why `AGENTS.md` matters.
 - **Anthropic — "Building effective agents"** ([anthropic.com/engineering/building-effective-agents](https://www.anthropic.com/engineering/building-effective-agents)). The reference essay on agent design patterns. Teaches you when to use chains, routers, parallelisation, and orchestrator-workers — and when a simple prompt is enough.
