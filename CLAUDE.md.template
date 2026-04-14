@@ -1,0 +1,55 @@
+<!--
+================================================================================
+CLAUDE.md TEMPLATE  (thin wrapper around AGENTS.md)
+================================================================================
+You probably do NOT need to fill this file in by hand.
+
+CLAUDE.md exists because Claude Code looks for it natively. Every other
+modern coding agent (opencode, OpenAI Codex, Gemini CLI, Cursor) reads
+AGENTS.md instead. To avoid maintaining two files that drift apart, we
+make AGENTS.md the source of truth and CLAUDE.md a wrapper.
+
+PICK ONE of the two options below for your project.
+
+--------------------------------------------------------------------------------
+OPTION A — Symlink (preferred on macOS / Linux)
+--------------------------------------------------------------------------------
+From your project root:
+
+    ln -s AGENTS.md CLAUDE.md
+
+Now both filenames resolve to the same file. Edit AGENTS.md; CLAUDE.md
+follows automatically. No drift, no duplication.
+
+Verify it worked:
+
+    ls -la CLAUDE.md
+    # CLAUDE.md -> AGENTS.md
+
+--------------------------------------------------------------------------------
+OPTION B — @-include (use this on Windows or if symlinks are awkward)
+--------------------------------------------------------------------------------
+Make CLAUDE.md a one-line file containing nothing but:
+
+    @AGENTS.md
+
+Claude Code reads the @-prefix and inlines the contents of AGENTS.md when
+the session starts. Other harnesses ignore CLAUDE.md entirely and read
+AGENTS.md directly. Same end state, no symlink required.
+
+================================================================================
+WHY NOT MAINTAIN TWO FILES?
+================================================================================
+You can. People do. They drift. Within a few weeks the two files describe
+slightly different rules, slightly different commands, and an agent using
+the older one ships broken code confidently. The whole point of having
+explicit instructions for the agent is that they're trustworthy. Two
+hand-edited files cannot be trustworthy.
+
+If you genuinely need harness-specific guidance (rare), put it in a
+separate file like CLAUDE-EXTRAS.md or .claude/notes.md and link from
+AGENTS.md. Keep the canonical instructions in one place.
+================================================================================
+-->
+
+@AGENTS.md

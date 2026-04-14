@@ -1,0 +1,289 @@
+<!--
+================================================================================
+AGENTS.md TEMPLATE
+================================================================================
+This file lives at the root of your project. AGENTS.md is the cross-harness
+standard for agent instructions — opencode, OpenAI Codex, Gemini CLI, and
+most modern coding agents read it natively. One file, every harness.
+
+Claude Code natively looks for CLAUDE.md, not AGENTS.md, so you symlink:
+
+    ln -s AGENTS.md CLAUDE.md
+
+(On Windows or if symlinks are awkward, make CLAUDE.md a one-line file
+containing `@AGENTS.md` — Claude Code expands @-includes inline.)
+
+This way one source of truth (AGENTS.md) drives every harness. No drift,
+no two-files-to-maintain. See CLAUDE.md.template for the wrapper.
+
+HOW TO USE THIS TEMPLATE:
+  1. Copy this file to your project root and rename to AGENTS.md
+  2. Symlink CLAUDE.md to it (see command above)
+  3. Delete every <!-- comment block --> after you've read it
+  4. Replace every {{placeholder}} with your project's real value
+  5. Keep the section headings — they're load-bearing for the agent
+  6. Resist the urge to add fluff. Every line costs context tokens.
+
+The 10 sections below map to 10 principles. The first 6 are the minimum
+viable AGENTS.md. Sections 7-10 add depth as your project grows. You can
+ship sections 1-6 on day one and add the rest as you learn what bites.
+================================================================================
+-->
+
+# {{Project Name}}
+
+<!--
+================================================================================
+SECTION 1 — IDENTITY  (Principle: Identity First)
+================================================================================
+The first three lines tell the agent WHO it is, WHAT it focuses on, and
+WHAT it must never touch. An agent that doesn't know its role makes choices
+based on generic defaults instead of your project. The "never touch" part
+is as important as the "focus" — without a fence the agent will wander
+into adjacent directories and "helpfully" refactor things you didn't ask
+about.
+
+Pick a narrow role. "Senior backend engineer focused on the payments API"
+beats "general-purpose assistant" every time. Constraint produces quality.
+================================================================================
+-->
+
+- **Role**: {{e.g. Senior backend engineer}}
+- **Focus**: {{one sentence on what you're building and the qualities that matter — performance, testability, accessibility, etc.}}
+- **Out of scope**: {{the directories/projects/concerns you must NOT touch in this session — e.g. "frontend code in ../web/", "infra terraform", "third-party vendor SDKs"}}
+
+<!--
+================================================================================
+SECTION 2 — WHAT THIS PROJECT IS  (Principle: Product context first)
+================================================================================
+One paragraph for an agent that has never seen this codebase. Answer:
+who uses it, what problem it solves, what success looks like. Skip the
+implementation details — those come later. If you can't explain the
+product in 4 sentences, the agent will optimize for the wrong thing.
+================================================================================
+-->
+
+## What this is
+
+{{One paragraph. Audience: a smart engineer who has never seen this repo. Cover: who uses it, what problem it solves, what "shipped" means.}}
+
+<!--
+================================================================================
+SECTION 3 — STACK & TOOLING  (Principle: Exact commands, no guessing)
+================================================================================
+Agents do not "know" your package manager. Without explicit commands an
+agent might run `pip install` on a `uv` project and corrupt the lockfile,
+or run `yarn` in an `npm` workspace. List the exact binaries (with full
+paths if they aren't on the default PATH) and the exact commands.
+
+If a tool needs special activation (virtualenv, nvm use, direnv), say so
+on its own line at the top — agents forget environment state between turns.
+================================================================================
+-->
+
+## Stack & tooling
+
+- **Language**: {{e.g. Python 3.12 / TypeScript 5.4 / Go 1.22}}
+- **Package manager**: {{exact binary, e.g. `uv` (uv.lock), `bun` (bun.lockb), `pnpm`}}
+- **Test runner**: {{exact command, e.g. `uv run pytest -q`}}
+- **Linter / formatter**: {{exact command, e.g. `uv run ruff check --fix && uv run ruff format`}}
+- **Type checker**: {{exact command, e.g. `uv run mypy src/`}}
+- **Build**: {{exact command, or "n/a — interpreted"}}
+
+**Activation step (run this first, every session):**
+```bash
+{{e.g. source .venv/bin/activate}}
+```
+
+<!--
+================================================================================
+SECTION 4 — ANNOTATED DIRECTORY TREE  (Principle: Layout is a contract)
+================================================================================
+The agent needs to know where new code goes. Inline comments turn a tree
+into a contract. An agent that knows `service/` means business logic will
+never put a database query there.
+
+Show only the directories the agent will touch. Skip vendor dirs, lock
+files, build artifacts. Comment each directory in 3-8 words.
+================================================================================
+-->
+
+## Project layout
+
+```
+{{project-name}}/
+├── src/
+│   ├── api/         # HTTP layer — request/response only, no business logic
+│   ├── service/     # Business logic, orchestration, policy decisions
+│   ├── repository/  # Database access, no domain rules here
+│   └── core/        # Cross-cutting: config, logging, errors
+├── tests/
+│   ├── unit/        # Fast, isolated, no I/O
+│   └── integration/ # Real DB, real HTTP, slower
+├── docs/            # Architecture decisions, API contracts
+└── scripts/         # One-off operational tools, not imported by src/
+```
+
+<!--
+================================================================================
+SECTION 5 — VERIFICATION LADDER  (Principle: "Done" is defined by commands)
+================================================================================
+Without a feedback loop, an agent considers a task "done" the moment the
+code compiles. The verification ladder forces it to run progressively
+stricter checks before claiming completion.
+
+Order from FASTEST to SLOWEST. The agent should run them in order and
+stop at the first failure. Each command must be copy-paste runnable.
+================================================================================
+-->
+
+## Verification ladder (run in order, stop at first failure)
+
+Before claiming any change is "done", run:
+
+1. **Format & lint** — `{{e.g. uv run ruff check --fix && uv run ruff format}}`
+2. **Type check** — `{{e.g. uv run mypy src/}}`
+3. **Unit tests** — `{{e.g. uv run pytest tests/unit/ -q}}`
+4. **Integration tests** — `{{e.g. uv run pytest tests/integration/ -q}}`
+5. **Build smoke** — `{{e.g. uv run python -m src.main --help}}`
+
+If you can't run a step (missing service, missing creds), say so explicitly. Don't claim "done" with steps skipped silently.
+
+<!--
+================================================================================
+SECTION 6 — RULES WITH SEVERITY  (Principle: MUST / SHOULD / SHOULD NOT)
+================================================================================
+Mixing mandatory and optional guidance in flat bullet lists trains the
+agent to treat all rules as equally important — which means it treats
+none as critical. Severity labels solve this. Use three levels:
+
+  MUST       — blocking. CI fails or the build breaks if violated.
+  SHOULD     — strong recommendation. Reviewer will push back.
+  SHOULD NOT — anti-pattern. Don't go there even if it seems convenient.
+
+Number rules so you can reference them in PR comments and CI output:
+A-1, A-2 for architecture; T-1, T-2 for testing; S-1 for security.
+================================================================================
+-->
+
+## Rules
+
+### Architecture
+- **A-1 (MUST)**: {{e.g. All HTTP handlers must call services, never repositories directly}}
+- **A-2 (SHOULD)**: {{e.g. Prefer pure functions in service/ — side effects belong in repository/}}
+- **A-3 (SHOULD NOT)**: {{e.g. No business logic in api/ — that's a smell}}
+
+### Testing
+- **T-1 (MUST)**: {{e.g. Every new endpoint needs at least one integration test}}
+- **T-2 (SHOULD)**: {{e.g. Unit tests should not touch the network or filesystem}}
+
+### Security
+- **S-1 (MUST)**: {{e.g. Never log raw request bodies — they may contain PII}}
+
+<!--
+================================================================================
+SECTION 7 — KNOWN ISSUES & GOTCHAS  (Principle: Quirks the code can't tell you)
+================================================================================
+Every project accumulates quirks that aren't visible from reading the source.
+A 503 from an unimplemented endpoint, a backend that camelCases one field
+out of fifty, a CLI tool that takes 15 seconds to start up — these waste
+hours when an agent doesn't know about them.
+
+Format: one bullet per quirk. Describe the SYMPTOM the agent will see and
+the REASON. Don't describe the fix unless the fix is "wait it out."
+================================================================================
+-->
+
+## Known issues & gotchas
+
+- {{e.g. `/api/users/me` returns 503 in dev mode — the auth provider is mocked. Use the X-Dev-User header instead.}}
+- {{e.g. Migrations take ~40s on first run because Postgres has to build indexes. Don't kill the process.}}
+- {{e.g. The websocket replays the last 50 events on connect — dedupe on the client side.}}
+
+<!--
+================================================================================
+SECTION 8 — ANTI-PATTERN CATALOGUE  (Principle: Compressed project history)
+================================================================================
+The most valuable section in any AGENTS.md is the list of mistakes the
+project has already made. "Never unmarshal the metadata field into a flat
+map — it silently destroys nested JSON" saves an agent two hours of
+debugging. Each line is compressed institutional memory.
+
+Add to this list every time you find yourself fixing a mistake the agent
+made. Future-you will thank you.
+================================================================================
+-->
+
+## Anti-patterns to avoid
+
+- **Don't {{specific thing}}** — {{one-line reason, e.g. "the cached client doesn't refresh credentials, you'll get 401s after an hour"}}
+- **Don't {{specific thing}}** — {{reason}}
+
+<!--
+================================================================================
+SECTION 9 — SHORTCUTS  (Principle: Aliases replace muscle memory)
+================================================================================
+Agents have no muscle memory. A named shortcut like ZTEST that maps to a
+specific multi-step command sequence is much more reliable than asking the
+agent to reconstruct the sequence each time.
+
+Convention: prefix with Z (or any rare letter) so it doesn't collide with
+real commands. Or use slash commands like /verify if your harness supports
+them.
+================================================================================
+-->
+
+## Shortcuts
+
+When the user types one of these, run the mapped command:
+
+- **ZTEST** — `{{e.g. uv run pytest -q}}`
+- **ZLINT** — `{{e.g. uv run ruff check --fix && uv run ruff format && uv run mypy src/}}`
+- **ZSHIP** — `{{e.g. ZLINT && ZTEST && git push}}`
+- **ZRESET** — `{{e.g. dropdb dev && createdb dev && uv run alembic upgrade head}}`
+
+<!--
+================================================================================
+SECTION 10 — WHAT'S AUTOMATED  (Principle: Document the safety net)
+================================================================================
+Some rules are enforced by hooks (.claude/hooks.json) or CI. The agent
+needs to know which rules it can rely on as a safety net versus which it
+must remember actively. Without this section the agent either over-trusts
+written rules (assuming automation that doesn't exist) or duplicates work
+that hooks already do.
+
+Keep this section in sync with .claude/hooks.json and your CI config.
+================================================================================
+-->
+
+## What's automated
+
+- **On session start**: {{e.g. test count is reported so you can detect accidental deletions}}
+- **After every Edit**: {{e.g. ruff format runs on the changed file}}
+- **Before commit**: {{e.g. pre-commit hook runs ZLINT — see .git/hooks/pre-commit}}
+- **In CI**: {{e.g. ZLINT + ZTEST + integration tests on every PR}}
+
+Rules NOT in this list are unenforced — you must remember them yourself.
+
+<!--
+================================================================================
+END OF TEMPLATE
+================================================================================
+A few final notes:
+
+* If your project spans multiple repos (frontend / backend / infra), add a
+  "Sibling repos" section after Section 1 that names every repo the agent
+  must NOT enter. Without an explicit fence, agents wander.
+
+* Keep this file under ~250 lines. If it grows past that, split content
+  into docs/ files and link to them from here. Long AGENTS.md files burn
+  context that should go to your code.
+
+* Update this file when you discover new gotchas or mistakes. AGENTS.md
+  is a living artifact, not a one-time setup.
+
+* Test your AGENTS.md by giving it to a fresh agent session and asking
+  "what is this project, what should I avoid, and how do I verify changes?"
+  If the agent gets any of those wrong, your AGENTS.md needs work.
+================================================================================
+-->

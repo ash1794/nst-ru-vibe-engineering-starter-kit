@@ -1,0 +1,37 @@
+{
+  "_comments": [
+    "Sample hooks for the greet example project.",
+    "To activate, rename this file to hooks.json.",
+    "Hooks fire on harness lifecycle events. The two demonstrated here are:",
+    "  1. SessionStart — runs once when the agent session begins. Useful for",
+    "     reporting baseline state (here: how many tests exist, so you can",
+    "     spot accidental deletions immediately).",
+    "  2. PostToolUse on Edit/Write — runs after every file edit by the agent.",
+    "     We use it to keep formatting consistent without the agent having to",
+    "     remember to run ruff manually. The trailing '|| true' prevents a",
+    "     missing uv binary from blocking the agent."
+  ],
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"== greet :: $(uv run pytest --collect-only -q 2>/dev/null | tail -1)\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run ruff format src/ tests/ 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
+  }
+}
